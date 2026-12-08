@@ -34,10 +34,8 @@ export type UpdateStatus =
   | { state: 'idle' }
   | { state: 'checking' }
   | { state: 'none' }
-  | { state: 'downloading'; version: string; percent: number }
-  | { state: 'ready'; version: string }
-  | { state: 'error'; message: string }
-  | { state: 'unavailable'; message: string };
+  | { state: 'available'; version: string }
+  | { state: 'error'; message: string };
 
 export interface RunEnvelope {
   plugin: string;
@@ -67,7 +65,6 @@ export interface PluginKitApi {
   openPath(p: string): void;
   showInFolder(p: string): void;
   checkForUpdates(): void;
-  installUpdate(): void;
   pathForFile(file: File): string;
   readLog(file: string): Promise<string[]>;
   onRun(cb: (env: RunEnvelope) => void): () => void;

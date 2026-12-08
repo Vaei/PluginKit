@@ -1,5 +1,4 @@
 import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron';
-import electronUpdater from 'electron-updater';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,8 +26,8 @@ import {
 } from '../core';
 import type { AddResult, AppState, PluginInfo, UpdateStatus } from '../shared/api';
 import { binDir, installShim, type ShimStatus } from './shim';
+import { newerTag } from './update';
 
-const { autoUpdater } = electronUpdater;
 
 let win: BrowserWindow | null = null;
 let settings: GlobalSettings = loadSettings();
@@ -201,30 +200,14 @@ function startBuild(plugin: string, ids: string[]): { error?: string } {
   return {};
 }
 
-function setupUpdater(): void {
-  const status = (s: UpdateStatus) => send('update:status', s);
-  autoUpdater.autoDownload = true;
-  autoUpdater.on('checking-for-update', () => status({ state: 'checking' }));
-  autoUpdater.on('update-not-available', () => status({ state: 'none' }));
-  autoUpdater.on('update-available', (info) => status({ state: 'downloading', version: info.version, percent: 0 }));
-  autoUpdater.on('download-progress', (p) => status({ state: 'downloading', version: '', percent: Math.round(p.percent) }));
-  autoUpdater.on('update-downloaded', (info) => status({ state: 'ready', version: info.version }));
-  autoUpdater.on('error', (e) => status({ state: 'error', message: updateError(e) }));
-}
-
-/** One readable line for an updater failure; GitHub answers 404 while the repo has no public release. */
-function updateError(e: unknown): string {
-  const text = e instanceof Error ? e.message : String(e);
-  if (/\b404\b/.test(text)) return 'No published release found on GitHub.';
-  return text.split('\n')[0].slice(0, 200);
-}
-
+/** Compares this build with the newest version tag on GitHub; updating means pulling and running update.cmd. */
 function checkForUpdates(): void {
-  if (!app.isPackaged) {
-    send('update:status', { state: 'unavailable', message: 'Updates work in the installed app only.' });
-    return;
-  }
-  autoUpdater.checkForUpdates().catch((e: unknown) => send('update:status', { state: 'error', message: updateError(e) }));
+  const status = (s: UpdateStatus) => send('update:status', s);
+  status({ state: 'checking' });
+  newerTag(app.getVersion()).then(
+    (version) => status(version ? { state: 'available', version } : { state: 'none' }),
+    (e: Error) => status({ state: 'error', message: e.message })
+  );
 }
 
 function registerIpc(): void {
@@ -305,7 +288,6 @@ function registerIpc(): void {
     }
   });
   ipcMain.on('update:check', () => checkForUpdates());
-  ipcMain.on('update:install', () => autoUpdater.quitAndInstall(true, true));
 }
 
 if (!app.requestSingleInstanceLock()) {
@@ -319,7 +301,6 @@ if (!app.requestSingleInstanceLock()) {
     app.setAppUserModelId('com.vaei.pluginkit');
     await refreshEngines();
     registerIpc();
-    setupUpdater();
     createWindow();
     if (app.isPackaged) {
       const cli = path.join(app.getAppPath(), 'out', 'main', 'cli.js');

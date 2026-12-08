@@ -6,11 +6,15 @@ PluginKit packages an Unreal Engine code plugin for each engine version you choo
 
 ## Get it working
 
-1. Download `PluginKit-Setup-<version>.exe` from [Releases](https://github.com/Vaei/PluginKit/releases) and run it. It installs for your user only and updates itself from the same page.
+You need [Node.js](https://nodejs.org) 22 or later and Git.
+
+1. Clone `https://github.com/Vaei/PluginKit` and run `update.cmd` in it. It builds PluginKit, installs it for your user and starts it.
 2. Drop your plugin's folder onto the window, or click **+** and pick its `.uplugin`.
 3. Tick the engines to build and click **Build**.
 
 When the build succeeds, PluginKit opens `Documents\PluginKit\<Plugin>`. Inside are a folder and a zip such as `<Plugin>_5.8.zip` for each engine version, and a `Logs` folder.
+
+To update, pull the repo and run `update.cmd` again with PluginKit closed. **Settings**, **Check for Updates** tells you when a newer version is tagged.
 
 PluginKit finds engines installed by the Epic Games Launcher and source builds registered with the Unreal Engine registry. To use an engine it didn't find, open **Settings** and click **Add Engine...**.
 
@@ -73,11 +77,11 @@ PluginKit reads the Epic Games Launcher's install list (`C:\ProgramData\Epic\Unr
 
 It turns off unity builds and precompiled headers. BuildPlugin passes `-NoPCH -NoSharedPCH -DisableUnity` to UnrealBuildTool, so each source file has to include the headers it uses. It doesn't run the IWYU tool.
 
-## Build from source
+## Work on PluginKit
 
 ```
 npm install
-npm run dev        # run the app
+npm run dev        # run the app from source
 npm run build      # then: node out/main/cli.js --help
-npm run package    # installer in dist/
+npm run package    # unpacked app and installer in dist/
 ```

@@ -18,14 +18,10 @@ function updateText(u: UpdateStatus): string {
       return 'Checking...';
     case 'none':
       return 'Up to date.';
-    case 'downloading':
-      return `Downloading${u.version ? ` ${u.version}` : ''}... ${u.percent}%`;
-    case 'ready':
-      return `Version ${u.version} is ready.`;
+    case 'available':
+      return `Version ${u.version} is out. Pull the repo and run update.cmd.`;
     case 'error':
-      return `Update check failed: ${u.message}`;
-    case 'unavailable':
-      return u.message;
+      return `Could not check for updates: ${u.message}`;
     default:
       return '';
   }
@@ -177,15 +173,9 @@ export function SettingsView({ app, update, busy, onState }: Props) {
           </div>
           <div className="field-row">
             <span>PluginKit {app.version}</span>
-            {update.state === 'ready' ? (
-              <button className="btn" onClick={() => window.pluginkit.installUpdate()} disabled={busy} title={busy ? 'Wait for the build to finish' : undefined}>
-                Restart to Update
-              </button>
-            ) : (
-              <button className="btn" onClick={() => window.pluginkit.checkForUpdates()} disabled={update.state === 'checking' || update.state === 'downloading'}>
-                Check for Updates
-              </button>
-            )}
+            <button className="btn" onClick={() => window.pluginkit.checkForUpdates()} disabled={update.state === 'checking'}>
+              Check for Updates
+            </button>
             <span className={`hint inline${update.state === 'error' ? ' bad' : ''}`}>{updateText(update)}</span>
           </div>
         </section>

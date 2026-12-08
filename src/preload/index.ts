@@ -25,7 +25,6 @@ const api: PluginKitApi = {
   openPath: (p) => ipcRenderer.send('open:path', p),
   showInFolder: (p) => ipcRenderer.send('open:folder', p),
   checkForUpdates: () => ipcRenderer.send('update:check'),
-  installUpdate: () => ipcRenderer.send('update:install'),
   pathForFile: (file) => webUtils.getPathForFile(file),
   readLog: (file) => ipcRenderer.invoke('log:read', file),
   onRun: (cb) => subscribe('run:events', cb),
