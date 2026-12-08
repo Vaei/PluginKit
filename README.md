@@ -60,6 +60,16 @@ These options in **Settings** apply to all plugins:
 - **Visual Studio**: pass `-VS2019` or `-VS2022` to RunUAT, or let it choose.
 - **Engines**: when a version has more than one install, PluginKit uses the installed build when there is one. Pick another install for that version here.
 
+## FAQ
+
+**Where does the engine list come from? Can I add an engine that isn't registered?**
+
+PluginKit reads the Epic Games Launcher's install list (`C:\ProgramData\Epic\UnrealEngineLauncher\LauncherInstalled.dat`) and the source builds registered under `HKCU\Software\Epic Games\Unreal Engine\Builds`. To add any other engine, open **Settings**, click **Add Engine...** and pick its root folder, which contains the `Engine` folder. Added engines are saved in `%APPDATA%\PluginKit\settings.json` and the command line uses them too.
+
+**Does Strict Includes mean a non-unity build, IWYU, or both?**
+
+It turns off unity builds and precompiled headers. BuildPlugin passes `-NoPCH -NoSharedPCH -DisableUnity` to UnrealBuildTool, so each source file has to include the headers it uses. It doesn't run the IWYU tool.
+
 ## Build from source
 
 ```
