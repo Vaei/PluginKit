@@ -69,7 +69,7 @@ export function defaultPluginConfig(engines: Engine[]): PluginConfig {
     filterPlugin: true,
     engineVersion: true,
     resave: false,
-    strictIncludes: false,
+    strictIncludes: true,
     targetPlatforms: []
   };
 }

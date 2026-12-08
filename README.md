@@ -59,7 +59,7 @@ The plugin's options are saved in `.pluginkit.json` next to its `.uplugin`. Comm
 | **Include FilterPlugin.ini** | Copies `Config/FilterPlugin.ini` into the package. When it's off, the file is left out of the zip. |
 | **Set EngineVersion** | Sets `EngineVersion` in the packaged `.uplugin` to the engine's `Major.Minor.0`. |
 | **Resave Unversioned Packages** | Before building, resaves the unversioned packages in the plugin's `Content` folder with the oldest chosen engine. |
-| **Strict Includes** | Passes `-StrictIncludes` to catch includes that unity builds hide. |
+| **Strict Includes** | Passes `-StrictIncludes` to catch includes that unity builds hide. It is on by default and makes builds take longer. |
 | **Platforms** | Passes `-TargetPlatforms`, for example `Win64, Linux`. Leave it empty for the engine default. |
 
 These options in **Settings** apply to all plugins:

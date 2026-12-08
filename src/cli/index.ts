@@ -23,7 +23,7 @@ const USAGE = `PluginKit packages Unreal Engine code plugins with RunUAT BuildPl
 Usage:
   pluginkit engines [--json]
   pluginkit build [path] [--engines 5.7,5.8] [--zip none|source|binaries|both]
-                  [--parallel] [--strict-includes] [--verbose] [--dry-run] [--json]
+                  [--parallel] [--strict-includes on|off] [--verbose] [--dry-run] [--json]
   pluginkit config [path] [--engines 5.7,5.8] [--zip MODE] [--filter-plugin on|off]
                   [--engine-version on|off] [--resave on|off] [--strict-includes on|off]
                   [--target-platforms Win64,Linux]
