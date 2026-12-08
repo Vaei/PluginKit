@@ -34,7 +34,7 @@ async function target() {
   throw new Error('no page target');
 }
 
-const child = spawn(electronPath, ['.', `--remote-debugging-port=${PORT}`], { env: { ...process.env, APPDATA: appData }, stdio: ['ignore', 'pipe', 'pipe'] });
+const child = spawn(electronPath, ['.', `--remote-debugging-port=${PORT}`, `--user-data-dir=${path.join(appData, 'PluginKit')}`], { env: { ...process.env, APPDATA: appData }, stdio: ['ignore', 'pipe', 'pipe'] });
 let stderr = '';
 child.stderr.on('data', (d) => (stderr += d));
 const ws = new WebSocket((await target()).webSocketDebuggerUrl);
