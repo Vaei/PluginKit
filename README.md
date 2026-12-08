@@ -12,6 +12,8 @@ You need [Node.js](https://nodejs.org) 22 or later and Git.
 2. Drop your plugin's folder onto the window, or click **+** and pick its `.uplugin`.
 3. Tick the engines to build and click **Build**.
 
+To remove a plugin from the list, right-click it and choose **Remove from List**, or select it and press Delete.
+
 When the build succeeds, PluginKit opens `Documents\PluginKit\<Plugin>`. Inside are a folder and a zip such as `<Plugin>_5.8.zip` for each engine version, and a `Logs` folder.
 
 To update, pull the repo and run `update.cmd` again with PluginKit closed. **Settings**, **Check for Updates** tells you when a newer version is tagged.

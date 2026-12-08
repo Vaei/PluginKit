@@ -109,6 +109,51 @@ export interface MenuItem {
   onSelect: () => void;
   disabled?: boolean;
   danger?: boolean;
+  /** Shortcut shown at the right. */
+  hint?: string;
+}
+
+/** A right-click menu at a point in the window. Closes on any outside click, Escape, scroll or blur. */
+export function ContextMenu({ x, y, items, onClose }: { x: number; y: number; items: MenuItem[]; onClose: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState({ left: x, top: y });
+  useEffect(() => {
+    const el = ref.current;
+    if (el) setPos({ left: Math.min(x, window.innerWidth - el.offsetWidth - 4), top: Math.min(y, window.innerHeight - el.offsetHeight - 4) });
+    const close = (e: Event) => {
+      if (!ref.current?.contains(e.target as Node)) onClose();
+    };
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('mousedown', close);
+    window.addEventListener('keydown', key);
+    window.addEventListener('blur', onClose);
+    window.addEventListener('wheel', onClose);
+    return () => {
+      window.removeEventListener('mousedown', close);
+      window.removeEventListener('keydown', key);
+      window.removeEventListener('blur', onClose);
+      window.removeEventListener('wheel', onClose);
+    };
+  }, [x, y, onClose]);
+  return (
+    <div className="menu context" role="menu" ref={ref} style={pos}>
+      {items.map((item) => (
+        <button
+          key={item.label}
+          role="menuitem"
+          className={item.danger ? 'danger' : ''}
+          disabled={item.disabled}
+          onClick={() => {
+            onClose();
+            item.onSelect();
+          }}
+        >
+          {item.label}
+          {item.hint && <span className="menu-hint">{item.hint}</span>}
+        </button>
+      ))}
+    </div>
+  );
 }
 
 /** An in-window dropdown menu anchored to its trigger. */
@@ -145,6 +190,7 @@ export function Menu({ trigger, items, align = 'left', className }: { trigger: (
               }}
             >
               {item.label}
+              {item.hint && <span className="menu-hint">{item.hint}</span>}
             </button>
           ))}
         </div>

@@ -28,6 +28,19 @@ export function App() {
 
   useEffect(() => localStorage.setItem(VIEW_KEY, view), [view]);
 
+  // Delete removes the shown plugin from the list, unless a text field has focus.
+  useEffect(() => {
+    const onKey = async (e: KeyboardEvent) => {
+      if (e.key !== 'Delete' || !app || view === 'settings') return;
+      if ((e.target as HTMLElement).closest('input, textarea, [contenteditable]')) return;
+      const shown = app.plugins.find((p) => p.path === view) ?? app.plugins[0];
+      if (!shown || runs.get(shown.path)?.running) return;
+      setApp(await window.pluginkit.removePlugin(shown.path));
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [app, view]);
+
   if (!app) return <div className="app" />;
 
   const busyPlugin = app.plugins.find((p) => runs.get(p.path)?.running)?.path ?? null;
@@ -72,7 +85,7 @@ export function App() {
       }}
       onDrop={onDrop}
     >
-      <Sidebar app={app} view={current} onView={setView} onAdd={(how) => void add(how)} />
+      <Sidebar app={app} view={current} onView={setView} onAdd={(how) => void add(how)} onState={setApp} />
       <main className="main">
         <div className="drag-strip" />
         {notice && (

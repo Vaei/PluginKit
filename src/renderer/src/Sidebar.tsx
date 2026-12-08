@@ -1,12 +1,15 @@
+import { useCallback, useState } from 'react';
 import type { AppState, PluginInfo } from '../../shared/api';
+import { pluginActions } from './actions';
 import { runs, useRuns } from './runs';
-import { formatAgo, Icon, Menu, StatusGlyph } from './ui';
+import { ContextMenu, formatAgo, Icon, Menu, StatusGlyph } from './ui';
 
 interface Props {
   app: AppState;
   view: string;
   onView: (v: string) => void;
   onAdd: (how: 'file' | 'scan') => void;
+  onState: (s: AppState) => void;
 }
 
 function subtitle(p: PluginInfo, running: boolean): string {
@@ -16,8 +19,10 @@ function subtitle(p: PluginInfo, running: boolean): string {
   return p.versionName ? `v${p.versionName}` : 'Not built yet';
 }
 
-export function Sidebar({ app, view, onView, onAdd }: Props) {
+export function Sidebar({ app, view, onView, onAdd, onState }: Props) {
   useRuns();
+  const [menu, setMenu] = useState<{ x: number; y: number; plugin: PluginInfo } | null>(null);
+  const closeMenu = useCallback(() => setMenu(null), []);
   return (
     <aside className="sidebar">
       <div className="brand">
@@ -43,7 +48,17 @@ export function Sidebar({ app, view, onView, onAdd }: Props) {
           const running = Boolean(runs.get(p.path)?.running);
           const status = !p.exists ? 'missing' : running ? 'running' : p.last ? (p.last.ok ? 'succeeded' : 'failed') : 'none';
           return (
-            <button key={p.path} className={`side-item${view === p.path ? ' active' : ''}${!p.exists ? ' missing' : ''}`} onClick={() => onView(p.path)} title={p.path}>
+            <button
+              key={p.path}
+              className={`side-item${view === p.path ? ' active' : ''}${!p.exists ? ' missing' : ''}`}
+              onClick={() => onView(p.path)}
+              onContextMenu={(e) => {
+                e.preventDefault();
+                onView(p.path);
+                setMenu({ x: e.clientX, y: e.clientY, plugin: p });
+              }}
+              title={`${p.path}\nRight-click for more`}
+            >
               <StatusGlyph status={status} />
               <span className="side-text">
                 <span className="side-name">{p.name}</span>
@@ -58,6 +73,7 @@ export function Sidebar({ app, view, onView, onAdd }: Props) {
         <Icon name="gear" />
         <span className="side-name">Settings</span>
       </button>
+      {menu && <ContextMenu x={menu.x} y={menu.y} items={pluginActions(app, menu.plugin, onState)} onClose={closeMenu} />}
     </aside>
   );
 }

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { classify } from '../../core/parse';
 import { RESAVE_KEY, type Engine, type PluginConfig, type Problem, type StepState, type ZipMode } from '../../core/types';
 import type { AppState, PluginInfo } from '../../shared/api';
+import { pluginActions } from './actions';
 import { LogPane } from './LogPane';
 import { runs, useRuns } from './runs';
 import { Check, formatAgo, formatElapsed, Icon, Menu, Segmented, StatusGlyph, useNow } from './ui';
@@ -104,11 +105,7 @@ export function PluginView({ app, plugin, busyPlugin, onState, onSettings }: Pro
                 <Icon name="more" />
               </button>
             )}
-            items={[
-              { label: 'Open Plugin Folder', onSelect: () => window.pluginkit.showInFolder(plugin.path) },
-              { label: 'Open Output Folder', onSelect: () => window.pluginkit.openPath(outputDir(app, plugin)), disabled: !plugin.previousOutput.length && !run?.summary },
-              { label: 'Remove from List', danger: true, disabled: running, onSelect: async () => onState(await window.pluginkit.removePlugin(plugin.path)) }
-            ]}
+            items={pluginActions(app, plugin, onState)}
           />
           <button
             className={`primary${running ? ' stop' : ''}`}
@@ -284,10 +281,6 @@ function useSavedLog(file: string | undefined, stamp: number | undefined): { lin
   return data;
 }
 
-function outputDir(app: AppState, plugin: PluginInfo): string {
-  const root = app.settings.outputRoot.replace(/[\\/]+$/, '');
-  return `${root}\\${plugin.name}`;
-}
 
 function statusText(step: StepState | undefined, plugin: PluginInfo, id: string): { text: string; title?: string } {
   if (step) {

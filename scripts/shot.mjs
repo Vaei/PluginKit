@@ -69,6 +69,13 @@ try {
   await click('.side-item', 'OldPlugin');
   await sleep(300);
   await shot('02-missing.png');
+  await evaluate(`(() => { const el = [...document.querySelectorAll('.side-item')].find(e => e.textContent.includes('OldPlugin')); const r = el.getBoundingClientRect(); el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: r.x + 60, clientY: r.y + 20 })); })()`);
+  await sleep(300);
+  await shot('02b-context.png');
+  await evaluate(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`);
+  await evaluate(`document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true }))`);
+  await sleep(400);
+  console.log('after Delete on OldPlugin:', await evaluate(`[...document.querySelectorAll('.side-name')].map(e => e.textContent).join(', ')`));
   await click('.side-item', 'Settings');
   await sleep(300);
   await shot('03-settings.png');
