@@ -45,14 +45,25 @@ function addToUserPath(dir: string): Promise<void> {
   });
 }
 
-/** Writes pluginkit.cmd, which runs the bundled CLI with this app's Electron acting as Node, and puts it on PATH. */
+function writeIfChanged(file: string, body: string): void {
+  if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== body) fs.writeFileSync(file, body);
+}
+
+/**
+ * Writes pluginkit.cmd for cmd and PowerShell, and an extensionless pluginkit script for Git Bash, which
+ * only looks for .exe or extensionless files on PATH. Both run the bundled CLI with this app's Electron
+ * acting as Node. Then puts the folder on PATH.
+ */
 export async function installShim(exePath: string, cliPath: string): Promise<ShimStatus> {
   const dir = binDir();
   const file = path.join(dir, 'pluginkit.cmd');
-  const body = ['@echo off', 'setlocal', 'set ELECTRON_RUN_AS_NODE=1', `"${exePath}" "${cliPath}" %*`, ''].join('\r\n');
+  const cmd = ['@echo off', 'setlocal', 'set ELECTRON_RUN_AS_NODE=1', `"${exePath}" "${cliPath}" %*`, ''].join('\r\n');
+  const slash = (p: string) => p.split(path.sep).join('/');
+  const sh = ['#!/bin/sh', `ELECTRON_RUN_AS_NODE=1 exec "${slash(exePath)}" "${slash(cliPath)}" "$@"`, ''].join('\n');
   try {
     fs.mkdirSync(dir, { recursive: true });
-    if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== body) fs.writeFileSync(file, body);
+    writeIfChanged(file, cmd);
+    writeIfChanged(path.join(dir, 'pluginkit'), sh);
     if (!(await userPathHas(dir))) {
       await addToUserPath(dir);
       return { installed: true, path: file, note: 'Added to PATH. Open a new terminal to use pluginkit.' };
