@@ -202,6 +202,8 @@ export function PluginView({ app, plugin, busyPlugin, onState, onSettings }: Pro
             </div>
           </div>
         </section>
+
+        <CommandPreview commands={plugin.commands} app={app} />
       </div>
 
       {liveStep ? (
@@ -218,6 +220,42 @@ export function PluginView({ app, plugin, busyPlugin, onState, onSettings }: Pro
         />
       )}
     </div>
+  );
+}
+
+/** The exact commands Build runs for the ticked engines, updated as options change. */
+function CommandPreview({ commands, app }: { commands: PluginInfo['commands']; app: AppState }) {
+  const [copied, setCopied] = useState(false);
+  const runnable = commands.filter((c) => c.command);
+  const copy = async () => {
+    await navigator.clipboard.writeText(runnable.map((c) => c.command).join('\r\n'));
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1200);
+  };
+  return (
+    <section className="section">
+      <div className="section-head">
+        <h2>Commands</h2>
+        <span className="section-note">{app.settings.parallel && runnable.length > 1 ? 'Engines run in parallel' : 'Run in this order'}</span>
+        <span className="head-tools">
+          <button className="link" disabled={!runnable.length} onClick={() => void copy()} title="Copy the commands to the clipboard">
+            {copied ? 'Copied' : 'Copy'}
+          </button>
+        </span>
+      </div>
+      {commands.length ? (
+        <div className="commands">
+          {commands.map((c) => (
+            <div className="command" key={c.key}>
+              <span className="command-key">{c.key === RESAVE_KEY ? 'Resave' : c.key}</span>
+              <span className={c.command ? 'command-text' : 'command-note'}>{c.command ?? c.note}</span>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="empty-row">Tick an engine to see the command.</div>
+      )}
+    </section>
   );
 }
 

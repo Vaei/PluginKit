@@ -2,6 +2,9 @@ import { spawn, spawnSync } from 'node:child_process';
 
 export const quote = (arg: string) => (/[\s"&|<>^]/.test(arg) ? `"${arg.replace(/"/g, '""')}"` : arg);
 
+/** The command line as cmd.exe receives it. */
+export const commandLine = (exe: string, args: string[]) => [quote(exe), ...args.map(quote)].join(' ');
+
 export interface Running {
   done: Promise<number>;
   kill: () => void;
@@ -12,10 +15,9 @@ export interface Running {
  * kill() ends the whole process tree, since RunUAT spawns dotnet, UBT and compilers below cmd.
  */
 export function runLines(exe: string, args: string[], onLine: (line: string) => void, cwd?: string): Running {
-  const commandLine = [quote(exe), ...args.map(quote)].join(' ');
   const env = { ...process.env };
   delete env.ELECTRON_RUN_AS_NODE;
-  const child = spawn('cmd.exe', ['/d', '/s', '/c', `"${commandLine}"`], {
+  const child = spawn('cmd.exe', ['/d', '/s', '/c', `"${commandLine(exe, args)}"`], {
     cwd,
     env,
     windowsHide: true,

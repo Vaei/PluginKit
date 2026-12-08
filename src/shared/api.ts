@@ -1,3 +1,4 @@
+import type { CommandPreview } from '../core/build';
 import type { Engine, GlobalSettings, PluginConfig, RunEvent, RunSummary } from '../core/types';
 
 export interface PluginInfo {
@@ -9,6 +10,8 @@ export interface PluginInfo {
   config: PluginConfig;
   /** Engine ids with existing output from an earlier run. */
   previousOutput: string[];
+  /** The commands Build would run for the chosen engines. */
+  commands: CommandPreview[];
   /** Step key to the log file an earlier run left. */
   logs: Record<string, string>;
   /** Why the output folder cannot be used for this plugin. */

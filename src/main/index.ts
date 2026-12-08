@@ -15,6 +15,7 @@ import {
   outputProblem,
   pickEngines,
   pluginName,
+  previewCommands,
   RESAVE_KEY,
   saveSettings,
   savePluginConfig,
@@ -68,6 +69,9 @@ function pluginInfo(entry: GlobalSettings['plugins'][number]): PluginInfo {
     hasConfig: exists && hasPluginConfig(entry.path),
     config,
     previousOutput: ids.filter((id) => fs.existsSync(out.engineDir(id))),
+    commands: exists
+      ? previewCommands({ uplugin: entry.path, config, engines: pickEngines(config, chosen).engines, outputRoot: settings.outputRoot, parallel: settings.parallel, vs: settings.vs })
+      : [],
     logs,
     outputProblem: exists ? outputProblem(settings.outputRoot, entry.path) : null,
     last: entry.last

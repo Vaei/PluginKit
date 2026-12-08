@@ -10,6 +10,7 @@ import {
   pickEngines,
   pluginConfigFile,
   pluginName,
+  previewCommands,
   saveSettings,
   savePluginConfig,
   type PluginConfig,
@@ -22,13 +23,14 @@ const USAGE = `PluginKit packages Unreal Engine code plugins with RunUAT BuildPl
 Usage:
   pluginkit engines [--json]
   pluginkit build [path] [--engines 5.7,5.8] [--zip none|source|binaries|both]
-                  [--parallel] [--strict-includes] [--verbose] [--json]
+                  [--parallel] [--strict-includes] [--verbose] [--dry-run] [--json]
   pluginkit config [path] [--engines 5.7,5.8] [--zip MODE] [--filter-plugin on|off]
                   [--engine-version on|off] [--resave on|off] [--strict-includes on|off]
                   [--target-platforms Win64,Linux]
 
 path is a .uplugin or any folder inside a plugin; it defaults to the current folder.
 build prints progress to stderr and a JSON summary to stdout with --json.
+--dry-run prints the commands build would run, and runs nothing.
 It exits with 0 when every engine succeeds, 1 when a build fails, 2 on bad input.`;
 
 class UsageError extends Error {}
@@ -169,7 +171,7 @@ const fmtTime = (ms: number) => {
 };
 
 async function build(p: Parsed): Promise<number> {
-  checkKnown(p.flags, ['json', 'engines', 'zip', 'parallel', 'strict-includes', 'verbose']);
+  checkKnown(p.flags, ['json', 'engines', 'zip', 'parallel', 'strict-includes', 'verbose', 'dry-run']);
   const uplugin = pluginFrom(p);
   const settings = loadSettings();
   const { all, chosen } = await engineTable(settings);
@@ -180,6 +182,12 @@ async function build(p: Parsed): Promise<number> {
 
   const verbose = p.flags.has('verbose');
   const parallel = p.flags.has('parallel') || settings.parallel;
+  if (p.flags.has('dry-run')) {
+    const previews = previewCommands({ uplugin, config, engines: picked, outputRoot: settings.outputRoot, parallel, vs: settings.vs });
+    if (p.flags.has('json')) process.stdout.write(JSON.stringify(previews, null, 2) + '\n');
+    else previews.forEach((x) => process.stdout.write(`[${x.key}] ${x.command ?? x.note}\n`));
+    return 0;
+  }
   err(`Packaging ${pluginName(uplugin)} for ${picked.map((e) => `${e.id} (${e.root})`).join(', ')}${parallel && picked.length > 1 ? ' in parallel' : ''}`);
 
   const seen = new Map<string, StepState['status']>();

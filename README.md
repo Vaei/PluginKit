@@ -21,6 +21,7 @@ The installed app puts `pluginkit` on your user PATH. Open a new terminal after 
 ```
 pluginkit build                                  # the plugin in the current folder, with its saved engines
 pluginkit build Plugins/MyPlugin --engines 5.7,5.8 --zip both --parallel
+pluginkit build --dry-run                        # print the RunUAT commands without running them
 pluginkit engines                                # list engines; * marks the one used for each version
 pluginkit config Plugins/MyPlugin --zip binaries # change the plugin's saved settings
 ```
@@ -41,6 +42,8 @@ Click the engine's row to see its log, then open the **Errors** tab and click an
 | **Resave Unversioned Packages** fails | The resave opens the host `.uproject` in the oldest chosen engine, so that project has to open in that engine. Turn the option off, or build the project for that engine first. |
 
 ## Options
+
+The **Commands** section under the options shows the exact commands **Build** runs for the ticked engines, and changes as you change the options.
 
 The plugin's options are saved in `.pluginkit.json` next to its `.uplugin`. Commit it, and the settings move with the plugin. PluginKit never puts this file in a zip.
 

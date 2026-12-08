@@ -3,7 +3,7 @@ import path from 'node:path';
 import { compareIds, editorCmd, runUat } from './engines';
 import { classify } from './parse';
 import { findHostProject, outputPaths, outputProblem, pluginName, type OutputPaths } from './plugin';
-import { runLines, type Running } from './proc';
+import { commandLine, runLines, type Running } from './proc';
 import { RESAVE_KEY, type Engine, type PluginConfig, type Problem, type RunEvent, type RunSummary, type StepState, type VsFlag } from './types';
 import { packageFilter, zipFolder } from './zip';
 
@@ -44,6 +44,29 @@ export function buildArgs(req: BuildRequest, engine: Engine, packageDir: string)
 
 export function resaveArgs(uplugin: string, uproject: string): string[] {
   return [uproject, '-run=ResavePackages', '-OnlyUnversioned', `-PackageFolder=${path.join(path.dirname(uplugin), 'Content')}`, '-unattended', '-nopause', '-nosplash'];
+}
+
+export interface CommandPreview {
+  /** RESAVE_KEY or an engine id. */
+  key: string;
+  command?: string;
+  /** Why this step runs no command. */
+  note?: string;
+}
+
+/** The command lines a build would run, in order, without running anything. */
+export function previewCommands(req: BuildRequest): CommandPreview[] {
+  const engines = [...req.engines].sort((a, b) => compareIds(a.id, b.id));
+  const out = outputPaths(req.outputRoot, req.uplugin);
+  const previews: CommandPreview[] = [];
+  if (req.config.resave && engines.length) {
+    const uproject = findHostProject(req.uplugin);
+    if (!fs.existsSync(path.join(path.dirname(req.uplugin), 'Content'))) previews.push({ key: RESAVE_KEY, note: 'The plugin has no Content folder; nothing to resave.' });
+    else if (!uproject) previews.push({ key: RESAVE_KEY, note: 'No host .uproject found above the plugin; resave needs one.' });
+    else previews.push({ key: RESAVE_KEY, command: commandLine(editorCmd(engines[0]), resaveArgs(req.uplugin, uproject)) });
+  }
+  for (const e of engines) previews.push({ key: e.id, command: commandLine(runUat(e), buildArgs(req, e, out.engineDir(e.id))) });
+  return previews;
 }
 
 /** Sets EngineVersion in a .uplugin to Major.Minor.0, placed after VersionName when it is new. */
@@ -188,7 +211,7 @@ export class BuildRun {
   private async runLogged(key: string, exe: string, args: string[]): Promise<{ code: number; success: boolean; rulesLocked: boolean }> {
     const logFile = this.out.log(key);
     const log = fs.createWriteStream(logFile, { encoding: 'utf8' });
-    const header = `> ${exe} ${args.join(' ')}`;
+    const header = `> ${commandLine(exe, args)}`;
     let lineNo = 0;
     let success = false;
     let rulesLocked = false;
